@@ -406,7 +406,7 @@ class Notifier:
         with open(self.log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(payload, ensure_ascii=False) + "\n")
 
-    def notify_caregiver(self, profile: UserProfile, result: DetectionResult) -> None:
+    def notify_caregiver(self, profile: UserProfile, result: DetectionResult, user_response: str) -> None:
         msg = {
             "type": "caregiver_notification",
             "to": profile.caregiver_name,
@@ -414,24 +414,57 @@ class Notifier:
             "event_kind": result.kind,
             "severity": round(result.severity, 1),
             "confidence": round(result.probability, 2),
-            "summary": result.explanation[:2],
+            "top_reasons": result.explanation[:2],
+            "user_response": user_response,
+            "bias_aware_note": (
+                "Personal baseline + multiple signals used to reduce bias and false alarms "
+                "(supports atypical movement patterns such as wheelchair use, tremors, spasms)."
+            ),
         }
         print("\n=== Caregiver Notification (simulated) ===")
         print(json.dumps(msg, ensure_ascii=False, indent=2))
         self.log_event(msg)
 
-    def escalate_emergency(self, result: DetectionResult) -> None:
+    def escalate_emergency(self, result: DetectionResult, user_response: str) -> None:
         msg = {
             "type": "emergency_escalation",
             "channel": "emergency_services_simulated",
             "event_kind": result.kind,
             "severity": round(result.severity, 1),
             "confidence": round(result.probability, 2),
+            "top_reasons": result.explanation[:2],
+            "user_response": user_response,
             "reason": "No response to safety check-in; escalating.",
+            "bias_aware_note": (
+                "Escalation is severity-based with a check-in first to avoid harm from false alarms; "
+                "baseline personalization reduces over-triggering for atypical bodies."
+            ),
         }
         print("\n=== Emergency Escalation (simulated) ===")
         print(json.dumps(msg, ensure_ascii=False, indent=2))
         self.log_event(msg)
+
+
+def print_structured_why(result: DetectionResult) -> None:
+    """
+    Accessibility-friendly “WHY” output:
+      - short, structured, screen-reader-friendly JSON
+      - includes top reasons + bias-aware note
+    """
+    payload = {
+        "WHY_this_alert_happened": {
+            "event_type": result.kind,
+            "severity": round(result.severity, 1),
+            "confidence": round(result.probability, 2),
+            "top_reasons": result.explanation[:3],
+            "bias_aware_note": (
+                "This system uses a personal baseline and combines multiple weak signals "
+                "to reduce false alarms for people with atypical movement or speech patterns."
+            ),
+        }
+    }
+    print("\n=== WHY this alert happened ===")
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
 
 
 def gentle_check_in(profile: UserProfile, result: DetectionResult, timeout_s: int = 10) -> str:
@@ -640,6 +673,7 @@ def run_scenario(scenario: str, profile: UserProfile) -> None:
         },
         indent=2,
     ))
+    print_structured_why(result)
     notifier.log_event(
         {
             "type": "detection",
@@ -647,6 +681,11 @@ def run_scenario(scenario: str, profile: UserProfile) -> None:
             "confidence": round(result.probability, 2),
             "severity": round(result.severity, 1),
             "explanation": result.explanation,
+            "top_reasons": result.explanation[:2],
+            "bias_aware_note": (
+                "Uses personal baseline + multi-signal scoring to reduce false positives and bias "
+                "against atypical bodies (wheelchair users, tremors, spasms)."
+            ),
         }
     )
 
@@ -668,13 +707,13 @@ def run_scenario(scenario: str, profile: UserProfile) -> None:
         return
 
     if escalation == "caregiver":
-        notifier.notify_caregiver(profile, result)
+        notifier.notify_caregiver(profile, result, user_response=response)
         if response == "no_response" and result.severity >= 80.0:
             # gentle second step: if still no response and high severity, escalate.
-            notifier.escalate_emergency(result)
+            notifier.escalate_emergency(result, user_response=response)
         return
 
-    notifier.escalate_emergency(result)
+    notifier.escalate_emergency(result, user_response=response)
 
 
 def main() -> None:
