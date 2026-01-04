@@ -1,0 +1,9 @@
+{"type": "detection", "kind": "fall", "confidence": 1.0, "severity": 93.1, "explanation": ["Impact stronger than your normal movement (peak accel 3.86).", "Rapid phone rotation detected (peak gyro 3.35).", "Little movement right after impact."], "ts": "2026-01-04T14:43:05Z"}
+{"type": "detection", "kind": "voice", "confidence": 0.83, "severity": 75.1, "explanation": ["Your words sounded urgent (distress-likelihood 0.73).", "Voice sounded somewhat strained.", "Speaking pattern differed from your usual baseline."], "ts": "2026-01-04T14:43:06Z"}
+{"type": "detection", "kind": "inactivity", "confidence": 0.77, "severity": 66.7, "explanation": ["No meaningful movement for 18 minutes.", "This is unusual compared to your typical activity.", "Could be rest, sleep, or an issue — checking in gently first."], "ts": "2026-01-04T14:43:06Z"}
+{"type": "check_in_result", "result": "no_response", "kind": "fall", "ts": "2026-01-04T14:43:06Z"}
+{"type": "emergency_escalation", "channel": "emergency_services_simulated", "event_kind": "fall", "severity": 93.1, "confidence": 1.0, "reason": "No response to safety check-in; escalating.", "ts": "2026-01-04T14:43:06Z"}
+{"type": "check_in_result", "result": "no_response", "kind": "voice", "ts": "2026-01-04T14:43:07Z"}
+{"type": "caregiver_notification", "to": "Alex (Caregiver)", "channel": "sms", "event_kind": "voice", "severity": 75.1, "confidence": 0.83, "summary": ["Your words sounded urgent (distress-likelihood 0.73).", "Voice sounded somewhat strained."], "ts": "2026-01-04T14:43:07Z"}
+{"type": "check_in_result", "result": "no_response", "kind": "inactivity", "ts": "2026-01-04T14:43:07Z"}
+{"type": "caregiver_notification", "to": "Alex (Caregiver)", "channel": "sms", "event_kind": "inactivity", "severity": 66.7, "confidence": 0.77, "summary": ["No meaningful movement for 18 minutes.", "This is unusual compared to your typical activity."], "ts": "2026-01-04T14:43:07Z"}
